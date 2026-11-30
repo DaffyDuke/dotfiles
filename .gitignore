@@ -24,6 +24,7 @@
 .bash_logout
 .bmad/
 .bogofilter/
+.bun/
 .byobu/
 .ca-certificates/
 .cache/
@@ -48,6 +49,8 @@
 .cozy-desktop/
 .cpan/
 .cups/
+.cz.toml.work
+.dataplatform-genai/
 .dbus/
 .dia/
 .disruptive innovations sarl/
@@ -82,7 +85,7 @@
 .gimp-2.8/
 .gitconfig
 .gk/
-.ghcp-appmod/
+.google_workspace_mcp/
 .gradle/
 .grip/
 .gksu.lock
@@ -211,6 +214,7 @@
 .t4k_common/
 .terraform.d/
 .terraform/
+.tflint.d/
 .thumbnails/
 .thunderbird/
 .tig_history
@@ -306,6 +310,7 @@ bin/
 bookmarks.xml
 dlang
 dotfiles/
+dotfiles-tmp/
 examples.desktop
 mypass/
 node_modules/
@@ -329,10 +334,13 @@ drive_c/
 system.reg
 user.reg
 userdef.reg
+work/
 workspace/
 Zotero/
 
+.adeo/
 .agent/
+.agents/
 .augment/
 .clinerules/
 .codex/
@@ -344,9 +352,11 @@ Zotero/
 .kilocodemodes
 .kiro/
 .mcp.json
+.netskope/
 .opencode/
 .qwen/
 .roo/
 .trae/
 .windsurf/
 _bmad/
+
