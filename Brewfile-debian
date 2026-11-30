@@ -1,3 +1,4 @@
+tap "anomalyco/tap"
 tap "atlassian/acli", trusted: true
 tap "busser/tap", trusted: true
 tap "datadog-labs/pack", trusted: true
@@ -7,19 +8,30 @@ tap "fluxcd/tap", trusted: true
 tap "instrumenta/instrumenta", trusted: true
 tap "jnsahaj/lumen", trusted: true
 tap "k8sgpt-ai/k8sgpt", trusted: true
+tap "linnea-bakshi/tap"
 tap "matthart1983/tap"
 tap "mike-engel/jwt-cli", trusted: true
 tap "ngrok/ngrok", trusted: true
+tap "nklmilojevic/sofka"
 tap "norwoodj/tap", trusted: true
 tap "puppetlabs/puppet", trusted: true
+tap "terraform-linters/tap"
 tap "ymtdzzz/tap", trusted: true
 tap "yoanbernabeu/tap", trusted: true
 # GitOps Continuous Delivery for Kubernetes
 brew "argocd"
+# Cryptography and SSL/TLS Toolkit
+brew "openssl@4"
 # Clone of cat(1) with syntax highlighting and Git integration
 brew "bat"
 # Open source, extensible AI agent that goes beyond code suggestions
 brew "block-goose-cli"
+# Linux/OSX/FreeBSD resource monitor
+brew "bpytop"
+# Prevent cloud misconfigurations during build-time for IaC tools
+brew "checkov"
+# Load/unload environment variables based on $PWD
+brew "direnv"
 # Tool for exploring each layer in a docker image
 brew "dive"
 # Tool to analyze file system usage written in Rust
@@ -30,6 +42,12 @@ brew "erdtree"
 brew "fd"
 # X11 implementation of the Remote Desktop Protocol (RDP)
 brew "freerdp"
+# Terminal JSON viewer
+brew "fx"
+# GitHub command-line tool
+brew "gh"
+# GNU Privacy Guard (OpenPGP)
+brew "gnupg"
 # Ping, but with a graph
 brew "gping"
 # CLI email client written in Rust
@@ -40,8 +58,14 @@ brew "htmlq"
 brew "just"
 # Scanning your k8s clusters, diagnosing, and triaging issues in simple English
 brew "k8sgpt"
+# User-friendly front-end to ssh-agent(1)
+brew "keychain"
 # Run local Kubernetes cluster in Docker
 brew "kind"
+# Package manager for kubectl plugins
+brew "krew"
+# Kubernetes object analysis recommendations for improved reliability and security
+brew "kube-score"
 # Much more powerful alternative to kubectx and kubens
 brew "kubie"
 # Simple terminal UI for git commands
@@ -54,49 +78,69 @@ brew "llmfit"
 brew "multi-git-status"
 # Interactive cheatsheet tool for the command-line
 brew "navi"
+# Open-source, cross-platform JavaScript runtime environment
+brew "node"
 # Create, run, and share large language models (LLMs)
 brew "ollama"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
+# CLI proxy to minimize LLM token consumption
+brew "rtk"
+# Safe, concurrent, practical language
+brew "rust"
 # Prettier way to inspect network connections
 brew "snitch"
+# Command-line tool to interact with Gitea servers
+brew "tea"
 # Tool to generate documentation from Terraform modules
 brew "terraform-docs"
 # CLI tool to generate terraform files from existing infrastructure
 brew "terraformer"
-# Linter for Terraform files
-brew "tflint"
+# Programmatically correct mistyped console commands
+brew "thefuck"
 # Simplified and community-driven man pages
 brew "tldr"
+# Upgrade all the things
+brew "topgrade"
 # Display directories as trees (with optional color/HTML output)
 brew "tree"
 # Network diagnostic tool, inspired by mtr
 brew "trippy"
+# Undo git commands. Your damage control git buddy
+brew "ugit"
+# Extremely fast Python package installer and resolver, written in Rust
+brew "uv"
 # Extensible command-line tool to format YAML files
 brew "yamlfmt"
 # JavaScript package manager
 brew "yarn"
+# OpenCode V2 - the AI coding agent for the terminal
+brew "anomalyco/tap/opencode-v2", trusted: true
 # Software to interact with Atlassian Cloud from the terminal
-brew "atlassian/acli/acli"
+brew "atlassian/acli/acli", trusted: true
 # Generate Terraform moved blocks automatically for painless refactoring
-brew "busser/tap/tfautomv"
+brew "busser/tap/tfautomv", trusted: true
 # Go-based command-line wrapper for easy interaction with Datadog APIs
-brew "datadog-labs/pack/pup"
+brew "datadog-labs/pack/pup", trusted: true
 # Detect deprecated Kubernetes apiVersions
-brew "fairwindsops/tap/pluto"
+brew "fairwindsops/tap/pluto", trusted: true
 # lumen is a command-line tool that can show pretty diff, generate commit messages with AI, summarise diffs / commits, and more without requiring an API key.
-brew "jnsahaj/lumen/lumen"
+brew "jnsahaj/lumen/lumen", trusted: true
+# Diagnose GitHub Actions: flaky jobs, wasted minutes, cache misses, anti-patterns
+brew "linnea-bakshi/tap/gha-doctor", trusted: true
 # Real-time network diagnostics in your terminal — zero config, instant visibility
 brew "matthart1983/tap/netwatch", trusted: true
-brew "ymtdzzz/tap/otel-tui"
+# Kubernetes TUI, reimagined in Rust
+brew "nklmilojevic/sofka/sofka", trusted: true
+brew "ymtdzzz/tap/otel-tui", trusted: true
 # Privacy-first semantic code search CLI
-brew "yoanbernabeu/tap/grepai"
+brew "yoanbernabeu/tap/grepai", trusted: true
 # Android SDK component
 cask "android-platform-tools"
-# Terminal-based AI coding assistant
-cask "claude-code"
 # Brings the power of Copilot coding agent directly to your terminal
 cask "copilot-cli"
+# Pluggable Terraform linter
+cask "terraform-linters/tap/tflint", trusted: true
 vscode "aaronthomas.vscode-snazzy-operator"
 vscode "adzero.vscode-sievehighlight"
 vscode "ahmadalli.vscode-nginx-conf"
@@ -109,7 +153,9 @@ vscode "automatalabs.copilot-mcp"
 vscode "bbenoist.vagrant"
 vscode "be5invis.toml"
 vscode "bierner.markdown-mermaid"
+vscode "bitzl.vscode-puppet"
 vscode "bmarkovic.haproxy"
+vscode "bokuweb.vscode-ripgrep"
 vscode "bruno-api-client.bruno"
 vscode "buildwithlayer.mcp-integration-expert-eligr"
 vscode "castwide.solargraph"
@@ -134,7 +180,6 @@ vscode "eamodio.gitlens"
 vscode "eriklynd.json-tools"
 vscode "esbenp.prettier-vscode"
 vscode "espresso3389.unicode-normalizer"
-vscode "fabianlauer.vs-code-xml-format"
 vscode "fbaligand.vscode-logstash-editor"
 vscode "fchieze.terraformer"
 vscode "formulahendry.auto-close-tag"
@@ -162,7 +207,7 @@ vscode "ibm.output-colorizer"
 vscode "inu1255.easy-snippet"
 vscode "ipedrazas.kubernetes-snippets"
 vscode "ivory-lab.jenkinsfile-support"
-vscode "jabacchetta.vscode-essentials"
+# vscode "jabacchetta.vscode-essentials" (Error: Signature verification failed with 'NotSigned' error)
 vscode "jakearl.search-editor-apply-changes"
 vscode "jasonlhy.hungry-delete"
 vscode "jheilingbrunner.vscode-gnupg-tool"
@@ -173,13 +218,17 @@ vscode "kaellarkin.hugo-shortcode-syntax"
 vscode "kenhowardpdx.vscode-gist"
 vscode "kennylong.kubernetes-yaml-formatter"
 vscode "kisstkondoros.typelens"
-vscode "knisterpeter.vscode-commitizen"
 vscode "lacroixdavid1.vscode-format-context-menu"
 vscode "loginspector.loginspector"
+vscode "lostintangent.vsls-whiteboard"
 vscode "maattdd.gitless"
+vscode "madcatpx.explorer-exclude-manager"
 vscode "marcostazi.vs-code-vagrantfile"
 vscode "mechatroner.rainbow-csv"
 vscode "medo64.render-crlf"
+vscode "metaseed.metago"
+vscode "metaseed.metajump"
+vscode "metaseed.metaword"
 vscode "mhutchie.git-graph"
 vscode "micnil.vscode-checkpoints"
 vscode "mikestead.dotenv"
@@ -208,15 +257,16 @@ vscode "ms-vscode.makefile-tools"
 vscode "ms-vscode.remote-explorer"
 vscode "ms-vscode.remote-server"
 vscode "ms-vscode.vscode-chat-customizations-evaluations"
+vscode "ms-vsliveshare.vsliveshare"
 vscode "mycelo.oracle-plsql"
 vscode "naco-siren.gradle-language"
 vscode "nhoizey.gremlins"
 vscode "oderwat.indent-rainbow"
 vscode "perkovec.emoji"
-vscode "peterschmalfeldt.explorer-exclude"
 vscode "phoihos.markdown-markmap"
 vscode "pnp.polacode"
 vscode "pomdtr.excalidraw-editor"
+vscode "puppet.puppet-vscode"
 vscode "qezhu.gitlink"
 vscode "randomchance.logstash"
 vscode "raynigon.nginx-formatter"
@@ -230,10 +280,8 @@ vscode "shopify.ruby-lsp"
 vscode "sleistner.vscode-fileutils"
 vscode "slevesque.vscode-multiclip"
 vscode "starkwang.markdown"
-vscode "stkb.rewrap"
 vscode "streetsidesoftware.code-spell-checker"
 vscode "streetsidesoftware.code-spell-checker-french"
-vscode "svipas.control-snippets"
 vscode "systemticks.c4-dsl-extension"
 vscode "tamasfe.even-better-toml"
 vscode "tim-koehler.helm-intellisense"
@@ -246,7 +294,6 @@ vscode "vscjava.vscode-java-debug"
 vscode "vscjava.vscode-java-dependency"
 vscode "vscjava.vscode-java-pack"
 vscode "vscjava.vscode-java-test"
-vscode "vscjava.vscode-java-upgrade"
 vscode "vscjava.vscode-maven"
 vscode "vscodevim.vim"
 vscode "vsls-contrib.codetour"
@@ -255,29 +302,60 @@ vscode "william-voyek.vscode-nginx"
 vscode "xyz.local-history"
 go "cmd/go"
 go "cmd/gofmt"
+cargo "bat"
 cargo "cargo-cache"
 cargo "cargo-update"
+cargo "dutree"
+cargo "erdtree"
+cargo "fd-find"
+cargo "gping"
+cargo "himalaya"
+cargo "htmlq"
+cargo "just"
+cargo "kubie"
+cargo "lurk-cli"
+cargo "md2pdf"
 cargo "mdcat"
-cargo "spotify-tui"
+cargo "navi"
+cargo "ripgrep"
+cargo "trippy"
+cargo "viu"
+uv "cookiecutter"
 uv "gita"
+uv "specify-cli"
+# Flatpaks with non-standard / inaccessible remotes commented out to prevent brew bundle hang/interactive prompts
+# flatpak "ai.storyteller.artcraft-launcher", remote: "artcraft-launcher-origin"
+# flatpak "ai.storyteller.lightcraft", remote: "lightcraft-origin"
+# flatpak "ai.storyteller.wordcraft", remote: "wordcraft-origin"
 flatpak "app.drey.Dialect"
 flatpak "app.zen_browser.zen"
+flatpak "ch.openboard.OpenBoard"
+# flatpak "co.hyprlab.Vireo", remote: "https://vireo.hyprlab.co/flatpak"
 flatpak "com.brave.Browser"
+flatpak "com.getpostman.Postman"
+flatpak "com.github.d4nj1.tlpui"
 flatpak "com.github.tchx84.Flatseal"
-flatpak "com.gitlab.j0chn.nextcloud_password_client"
-flatpak "com.opera.Opera"
+flatpak "com.github.xournalpp.xournalpp"
+flatpak "com.kagi.Orion", remote: "orion-beta", url: "https://flatpak.orionbrowser.com/repo/beta/"
+flatpak "com.usebruno.Bruno"
+flatpak "com.valvesoftware.Steam"
+flatpak "im.riot.Riot"
+flatpak "io.github.Bavarder.Bavarder"
 flatpak "io.github.qwersyk.Newelle"
 flatpak "io.github.tobagin.karere"
-flatpak "io.gitlab.adhami3310.Impression"
 flatpak "it.mijorus.gearlever"
 flatpak "net.lutris.Lutris"
+flatpak "org.geogebra.GeoGebra"
+flatpak "org.gnome.FeedReader"
+flatpak "org.gnome.Snapshot"
+flatpak "org.jamovi.jamovi"
 flatpak "org.jdownloader.JDownloader"
-flatpak "org.kicad.KiCad"
-flatpak "org.qownnotes.QOwnNotes"
-flatpak "org.soundconverter.SoundConverter"
-flatpak "org.vinegarhq.Sober"
+flatpak "org.kde.krita"
+flatpak "org.openshot.OpenShot"
+flatpak "org.openstreetmap.josm"
+flatpak "org.pitivi.Pitivi"
 krew "krew"
-krew "score"
 npm "@google/gemini-cli"
+npm "kubectl-mcp-server"
 npm "markmap-cli"
 npm "mcp-hub"
