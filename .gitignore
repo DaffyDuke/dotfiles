@@ -79,6 +79,7 @@
 .geeknote/
 .gem/
 .gemini/
+.gemrc
 .gervill/
 .ghcp-appmod/
 .gimp-2.8/
@@ -127,6 +128,7 @@
 .lyx/
 .m2/
 .macromedia/
+.mcp-auth/
 .minetest/
 .minikube/
 .minishift/
@@ -148,6 +150,7 @@
 .nix*
 .node-gyp/
 .npm/
+.nuget/
 .nvpy/
 .nvm/
 .nylas-mail/
@@ -156,6 +159,7 @@
 .oh-my-zsh/
 .ollama/
 .openshot_qt/
+.opensre/
 .passw*
 .pEp*
 .phoronix-test-suite/
@@ -179,6 +183,7 @@
 .rancher/
 .rclone.conf
 .recently-used
+.redhat/
 .remmina/
 .remotelauncherserver
 .repo_.gitconfig.json
@@ -220,6 +225,7 @@
 .todo.cfg
 .tomatoes/
 .tor-browser-en/
+.tracer/
 .Trash
 .trello-cli/
 .tuxmath/

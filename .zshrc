@@ -21,6 +21,7 @@ export ZSH=$HOME/.oh-my-zsh
 # time that oh-my-zsh is loaded.
 ZSH_THEME="powerlevel10k/powerlevel10k"
 typeset -g POWERLEVEL9K_INSTANT_PROMPT=off
+typeset -g POWERLEVEL9K_DISABLE_GITSTATUS=true
 
 
 # Uncomment the following line to use case-sensitive completion.
@@ -288,7 +289,6 @@ if [ -f "$HOME/google-cloud-sdk/completion.zsh.inc" ]; then . "$HOME/google-clou
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 [[ ! -f ~/.z.work ]] || source ~/.z.work
 
-
 # Added by Antigravity CLI installer
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -300,4 +300,3 @@ export RCLONE_BUFFER_SIZE="0M"
 export RCLONE_TRANSFERS="2"
 export RCLONE_CHECKERS="2"
 export RCLONE_DRIVE_CHUNK_SIZE="32M"
-
