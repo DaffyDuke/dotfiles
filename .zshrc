@@ -166,7 +166,10 @@ complete -o nospace -C $HOME/bin/vault vault
 source $HOME/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 if [ -f /etc/debian_version ]
 then
-. $HOME/.asdf/asdf.sh
+  if [ -f $HOME/.asdf/asdf.sh ]
+  then
+    . $HOME/.asdf/asdf.sh
+  fi
 fi
 
 # Howdoi
@@ -179,11 +182,11 @@ export  HOWDOI_DISABLE_CACHE=1
 
 # https://starship.rs/guide/#%F0%9F%9A%80-installation
 # The minimal, blazing-fast, and infinitely customizable prompt for any shell!
-eval "$(starship init zsh)"
+which starship && eval "$(starship init zsh)"
 
 # https://github.com/denisidoro/navi/blob/master/docs/installation.md#installing-the-shell-widget
 # An interactive cheatsheet tool for the command-line.
-eval "$(navi widget zsh)"
+which navi && eval "$(navi widget zsh)"
 
 
 # ============================================================================
@@ -194,7 +197,10 @@ if [ -n "$IS_DEBIAN" ]; then
   # -------------------- DEBIAN/UBUNTU CONFIGURATION --------------------
   
   # ASDF version manager
-  . $HOME/.asdf/asdf.sh
+  if [ -f $HOME/.asdf/asdf.sh ]
+  then
+    . $HOME/.asdf/asdf.sh
+  fi
   
   # AI CLI aliases
   alias fix='eval $(acli --script fixCmd "$(fc -nl -1)" $?)'
@@ -206,10 +212,10 @@ if [ -n "$IS_DEBIAN" ]; then
   fi
   
   # fx.wtf
-  source <(fx --comp zsh)
+  which fx && source <(fx --comp zsh)
   
   # Homebrew (Linux)
-  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+  which brew && eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
   
   # SSH Auth Socket (for keyring / gcr-ssh-agent / openssh)
   if [ -z "$SSH_AUTH_SOCK" ] || [ ! -S "$SSH_AUTH_SOCK" ]; then

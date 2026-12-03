@@ -23,6 +23,8 @@ EOF'
   test -f ~/.config/systemd/user/geoclue-agent.service && systemctl --user enable --now geoclue-agent.service
   # Add CDROM Roles
   sudo usermod -a -G cdrom "${SUDO_USER:-$USER}"
+  # Add Joystick Roles
+  sudo usermod -a -G input "${SUDO_USER:-$USER}"
   sudo bash -c 'cat << EOF > /etc/stubby/stubby.yml
   - address_data: 80.67.169.12
     tls_auth_name: "ns0.fdn.fr"
@@ -191,24 +193,24 @@ Packages() {
   # Install some packages
   sudo apt install -y \
     acct alot asciidoc aide aide-common alien apt-file apt-cacher aria2 ardour asciidoctor aspell-fr atop awscli auditd \
-    baobab barrier bc bleachbit blueman brasero build-essential bundler \
+    baobab bc bleachbit blueman brasero build-essential bundler \
     ca-certificates cargo checkinstall chrome-gnome-shell cifs-utils clipit checksecurity cloc cmake colord-gtk-utils colordiff corkscrew cowsay cpuid curl \
-    darktable ddgr debian-goodies default-jre debsecan debsums deluge-gtk deluged dfc dkms digikam direnv dnsperf dnstracer dos2unix duf \
+    ddgr debian-goodies default-jre debsecan debsums deluge-gtk deluged dfc dkms digikam direnv dnsperf dnstracer dos2unix duf \
     easytag eatmydata ethstatus ethtool ettercap-graphical evince evolution evolution-ews extrace exuberant-ctags \
-    fail2ban fastboot fastfetch fdupes ffmpegthumbnailer filezilla fonts-powerline fortunes fonts-radisnoir fpart ftp \
-    gajim geary geogebra-gnome gimp git-extras gnome-screenshot gnome-tweaks gnome-usage gnupg2 gnupg-agent googler gparted graphviz gromit-mpx gron gthumb guake guake-indicator \
-    handbrake hashcat heimdall-flash-frontend hey htop httpcode httperf httpie httping httrack httraqt hugin hugo hunspell-fr hunspell-fr-comprehensive hurl hwloc libhwloc-contrib-plugins \
+    fastboot fastfetch fdupes ffmpegthumbnailer filezilla fonts-powerline fortunes fonts-radisnoir fpart ftp \
+    gajim geary geogebra-gnome gimp git-extras gnome-screenshot gnome-tweaks gnome-usage gnupg2 gnupg-agent gparted graphviz gromit-mpx gron gthumb guake guake-indicator \
+    handbrake hashcat heimdall-flash-frontend hey htop httpcode httperf httpie httping httrack httraqt hugin hugo hunspell-fr hunspell-fr-comprehensive hwloc \
     i2c-tools iftop inkscape innoextract ioping iotop ipcalc iproute2 iptraf-ng iputils-arping iptstate isync \
     josm josm-l10n jq jxplorer \
     kdenlive kdocker keepassxc keychain kid3 kid3-cli kigo klavaro kodi krita krita-l10n \
-    lazygit ldap-utils lftp libeatmydata1 libimage-exiftool-perl libpam-tmpdir libpam-yubico libreoffice-calc libreoffice-draw libreoffice-help-fr libreoffice-impress libreoffice-math libreoffice-nlpsolver libreoffice-voikko libreoffice-writer libreoffice-writer2latex libreoffice-gnome libva-glx2 lm-sensors libsecret-tools lmms lnav lolcat lsof ltrace lxc python3-lxc lynx \
+    lazygit ldap-utils lftp libeatmydata1 libimage-exiftool-perl libpam-tmpdir libpam-yubico lm-sensors libsecret-tools lnav lolcat lsof ltrace lynx \
     mc mediawiki2latexguipyqt meld mgitstatus miller molly-guard mono-complete mosh mp3splt mp3splt-gtk multitail mumble mutt \
-    nautilus-image-converter ncal ncdu needrestart nemo-gtkhash netcat-openbsd neomutt neovim nethogs network-manager-openvpn-gnome nextcloud-desktop nmap nmon notmuch numatop npm \
-    ocrfeeder offlineimap ooo-thumbnailer openboard openconnect openshot-qt openssh-client openssh-server openvpn \
-    p7zip pandoc parallel parted pass patch pavucontrol pcp pdfgrep perf-tools-unstable perl-doc pgtop photocollage pinentry-curses pinentry-tty pitivi pm-utils pre-commit postgresql-client power-profiles-daemon pre-commit progress psensor pssh putty-tools python3 python3-dev python3-pycurl python3-virtualenv pwgen pydf python3-gpg python-is-python3 \
+    ncal ncdu needrestart nemo-gtkhash netcat-openbsd neomutt neovim nethogs network-manager-openvpn-gnome nextcloud-desktop nmap nmon notmuch numatop npm \
+    offlineimap ooo-thumbnailer openboard openconnect openshot-qt openssh-client openssh-server openvpn \
+    p7zip pandoc parallel parted pass patch pavucontrol pcp pdfgrep perf-tools-unstable perl-doc pgtop photocollage pinentry-curses pinentry-tty pitivi pm-utils pre-commit postgresql-client power-profiles-daemon pre-commit progress psensor pssh putty-tools pwgen pydf python3-gpg \
     qalc qemu-system-gui qtpass qtractor \
     rclone rdesktop redshift-gtk refind remmina rename ripgrep rpm rsync \
-    s3cmd screen screenkey scribus seahorse scdaemon shc shotwell ssh-import-id sshuttle simple-scan simplescreenrecorder smartmontools sound-juicer sosreport source-highlight spectre-meltdown-checker speedtest-cli sshfs sshpass sslscan socat software-properties-common stopmotion strace stubby stunnel4 synaptic sysstat \
+    s3cmd screen screenkey scribus seahorse scdaemon shotwell ssh-import-id sshuttle simple-scan simplescreenrecorder smartmontools sound-juicer sosreport source-highlight spectre-meltdown-checker speedtest-cli sshfs sshpass sslscan socat stopmotion strace stubby stunnel4 synaptic sysstat \
     tcpdump tellico termshark testssl.sh thefuck thunderbird tig tilix toilet torbrowser-launcher traceroute trash-cli tshark \
     unison-gtk unrar urlview \
     vifm vim-fugitive vim-gtk3 vim-nox vim-python-jedi vim-youcompleteme virt-manager virtualenv vlc \
@@ -539,12 +541,25 @@ ChatGPT() {
 Children() {
   # Add some games
   sudo apt install -y \
-    brainparty briquolo cgoban colobot connectagram \
-    extremetuxracer fretsonfire-songs-muldjord frozen-bubble gbrainy gcompris-qt grhino \
-    junior-config junior-programming khangman lutris mu-cade opencity pingus supertuxkart tomatoes tuxmath tuxtype
+    0ad brainparty briquolo cgoban colobot connectagram \
+    extremetuxracer freeciv fretsonfire-songs-muldjord frozen-bubble gcompris-qt grhino  hedgewars \
+    junior-config junior-programming khangman ktuberling lutris minetest mu-cade nemo opencity openttd \
+    pingus supertux supertuxkart tomatoes tuxmath tuxtype wesnoth
 
   # when you need to add users to junior-programming
   sudo dpkg-reconfigure --force junior-config
+
+  # Add Primtux repo
+  echo "deb [trusted=yes] https://mirrors.o2switch.fr/primtux/repo/debs PrimTux7-i386 main" | sudo tee /etc/apt/sources.list.d/primtux.list\n
+  sudo apt install -y \
+    abuledu-aller-primtux abuledu-associations-primtux abuledu-microtexte abuledu-microtexte-stretch \
+    abuledu-minitexte abuledu-minitexte-stretch achats activites-jclic-primtux alacampagne aujardin avoir-etre \
+    balance-virtuelle calculatice-primtux chiffres-lettres croissant-decroissant dizaines exercices-beaunis-primtux \
+    exooos-aleccor-primtux gamine gcompris-qt goldendict-ng jclic junior-games-adventure kgeography khangman kiwix \
+    kiwix-vikidia kturtle laby le-conjugueur-linux leterrier-calcul-mental leterrier-cibler leterrier-fubuki \
+    leterrier-tierce leximots malcontent-gui marble-maps marble-plugins marble-qt melting molly-guard \
+    ordre-alphabetique osmo poufpoufce1 poufpoufce2 poufpoufcp poufpoufjeux ri-li stellarium \
+    tuxtype ttf-mscorefonts-installer tuxbot-primtux tuxmath tuxpaint xournal xpenguins
 }
 
 Chrome() {
@@ -1418,7 +1433,7 @@ Rust() {
     rustup default stable
   fi
 
-  for rustpkg in bat cargo-update delta-git dog dust dutree erdtree fd-find gping just himalaya htmlq kubie lurk-cli mdcat multigit navi ripgrep spotify-tui trippy viu; do
+  for rustpkg in bat cargo-update delta-git dog dust dutree erdtree fd-find gping just htmlq kubie lurk-cli mdcat multigit navi ripgrep spotify-tui trippy viu; do
     cargo install "${rustpkg}" || true
   done
 }
@@ -2035,7 +2050,7 @@ FixAptRepositories() {
 
 Main() {
   FixAptRepositories
-  Setup
+  # Setup
   ZSH
   #  WIFI
   #  PPA
