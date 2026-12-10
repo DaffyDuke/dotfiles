@@ -409,6 +409,15 @@ Argbash() {
   make install PREFIX=$HOME/.local
 }
 
+ArtCraft() {
+  # ArtCraft Launcher : https://getartcraft.com/
+  if ! command -v flatpak >/dev/null 2>&1; then
+    FlatPack
+  fi
+  flatpak remote-add --user --if-not-exists artcraft-oci https://getartcraft.com/artcraft-oci.flatpakrepo
+  flatpak install -y --user artcraft-oci ai.storyteller.artcraft-launcher
+}
+
 Atom() {
   # Atom
   curl -L https://packagecloud.io/AtomEditor/atom/gpgkey | sudo apt-key add -
@@ -1418,8 +1427,22 @@ Rust() {
     rustup default stable
   fi
 
+  local cargo_bin="${HOME}/.cargo/bin/cargo"
+  [ -x "${cargo_bin}" ] || cargo_bin="cargo"
+
+  local system_pkg_config=""
+  if [ -x /usr/bin/pkg-config ]; then
+    # Prefer system pkg-config on Linux so crates link against system OpenSSL
+    # instead of Homebrew's openssl@4 (which lacks an RPATH in ~/.cargo/bin).
+    system_pkg_config="/usr/bin/pkg-config"
+  fi
+
   for rustpkg in bat cargo-update delta-git dog dust dutree erdtree fd-find gping just himalaya htmlq kubie lurk-cli mdcat multigit navi ripgrep spotify-tui trippy viu; do
-    cargo install "${rustpkg}" || true
+    if [ -n "${system_pkg_config}" ]; then
+      PKG_CONFIG="${system_pkg_config}" "${cargo_bin}" install "${rustpkg}" || true
+    else
+      "${cargo_bin}" install "${rustpkg}" || true
+    fi
   done
 }
 
@@ -2047,6 +2070,7 @@ Main() {
   #  Android
   #  Ansible
   #  Argbash
+  #  ArtCraft
   #  Atom
   #  Bat
   BootRepair
