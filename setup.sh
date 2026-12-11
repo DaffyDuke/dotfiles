@@ -91,6 +91,35 @@ EOF
   echo "[✓] Fichiers /etc/modprobe.d/iwlwifi.conf et /etc/NetworkManager/conf.d/default-wifi-powersave-on.conf créés."
 }
 
+Fix_Dell_5521_Freeze() {
+  echo "==> Remédiation des gels système / surchauffe (Dell Inspiron 5521 - Radeon / OOM / Logs)..."
+
+  # 1. Désactivation du GPU discret AMD Radeon (source des 2100+ WARN ttm_bo_* et surchauffe 74.5°C)
+  sudo tee /etc/modprobe.d/disable-radeon.conf >/dev/null <<'EOF'
+blacklist radeon
+blacklist amdgpu
+install radeon /bin/false
+install amdgpu /bin/false
+EOF
+  sudo update-initramfs -u
+
+  # 2. Régulation thermique Intel + protection anti-OOM avant gel par swap
+  sudo apt update && sudo apt install -y thermald earlyoom
+  sudo systemctl enable --now thermald earlyoom
+
+  # 3. Limitation des écritures de journaux sur le SSD
+  sudo mkdir -p /etc/systemd/journald.conf.d
+  sudo tee /etc/systemd/journald.conf.d/size.conf >/dev/null <<'EOF'
+[Journal]
+SystemMaxUse=200M
+EOF
+  sudo systemctl restart systemd-journald
+  sudo logrotate -f /etc/logrotate.d/rsyslog 2>/dev/null || true
+
+  echo "[✓] Correctifs appliqués. Redémarrez le PC pour décharger radeon/amdgpu."
+  echo "[!] Rappel : vérifiez l'état SMART du SSD (/dev/sda Percent_Lifetime_Remain)."
+}
+
 WIFI() {
   # Wifi do not refresh after suspend
   # power on wifi card
