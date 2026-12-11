@@ -116,6 +116,19 @@ EOF
   sudo systemctl restart systemd-journald
   sudo logrotate -f /etc/logrotate.d/rsyslog 2>/dev/null || true
 
+  # 4. Bridage de localsearch-3 (CPU/I/O/Logs) sans exclure de dossiers
+  mkdir -p "$HOME/.config/systemd/user/localsearch-3.service.d"
+  cat <<'EOF' >"$HOME/.config/systemd/user/localsearch-3.service.d/throttle.conf"
+[Service]
+CPUQuota=25%
+Nice=19
+IOSchedulingClass=idle
+LogLevelMax=err
+EOF
+  gsettings set org.freedesktop.Tracker3.Miner.Files throttle 15 2>/dev/null || true
+  systemctl --user daemon-reload 2>/dev/null || true
+  systemctl --user restart localsearch-3 2>/dev/null || true
+
   echo "[✓] Correctifs appliqués. Redémarrez le PC pour décharger radeon/amdgpu."
   echo "[!] Rappel : vérifiez l'état SMART du SSD (/dev/sda Percent_Lifetime_Remain)."
 }
