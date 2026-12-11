@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Run commitizen with ~/.cz.toml when the repo has no commitizen config of its own.
+set -u
+
+for a in "$@"; do
+  case "$a" in --config|--config=*) exec cz "$@";; esac
+done
+
+# bump rewrites the config file (version, changelog), so never target the global one
+[ "${1:-}" = "bump" ] && exec cz "$@"
+
+root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+for dir in "$PWD" "$root"; do
+  for f in .cz.toml cz.toml .cz.json cz.json .cz.yaml cz.yaml; do
+    [ -f "$dir/$f" ] && grep -q "commitizen\|^\[tool" "$dir/$f" && exec cz "$@"
+  done
+  for f in pyproject.toml setup.cfg; do
+    [ -f "$dir/$f" ] && grep -q "^\[tool.commitizen\]\|^\[commitizen\]" "$dir/$f" && exec cz "$@"
+  done
+done
+
+exec cz --config "$HOME/.cz.toml" "$@"
