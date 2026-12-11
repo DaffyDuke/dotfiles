@@ -199,6 +199,22 @@ Les hyperviseurs (`hyperespace`, `hypnotique`, `hyppocampe`, `hyperion`, `hyperb
 
 **État au 25/10/2026** : DKIM 742/742 conformes, plus 359 comptes signés ; SPF 737 OK / 1 personnalisé ; DMARC 734 OK / 3 personnalisés / 1 manuel ; 0 absent, 0 doublon, 0 ancien défaut, 0 zone invalide.
 
+### DNS secondaire (`ns2`) et synchronisation (`slavedns` / `primarydns`)
+
+- **Hôtes & groupes Ansible** : `elisa` (`[primarydns]`) porte le DNS primaire AlternC ; `ns2` (`185.34.32.228`, `[slavedns]`, enfant de `[dns]`) est un **conteneur LXC** hébergé chez Octopuce (Debian 13 trixie) portant le DNS secondaire BIND9 et plusieurs services web autonomes.
+- **Résolution DNS de `ns2`** : étant hors réseau FDN / interne `10.0.0.0/24`, `10.0.0.77` et les résolveurs FDN (`80.67.169.12/.40`) ne répondent pas depuis `ns2`. `host_vars/ns2.yml` surcharge `common_dns_nameservers` sur le résolveur Octopuce **`91.194.60.251`** seul.
+- **Conteneur LXC & `copyfail_mitigation`** : `ns2` n'a ni `kmod` ni `/etc/modprobe.d` (modules noyau gérés par l'hôte physique). `roles/copyfail_mitigation` détecte les conteneurs (`lxc`, `openvz`, `docker`, etc.) et l'absence de `/etc/modprobe.d` pour ignorer la blacklist sans erreur.
+- **Synchronisation des zones en production** : assurée par le paquet/cron `alternc-slavedns` sur `ns2` (`/etc/cron.d/alternc-slavedns` → `/usr/sbin/alternc-slavedns`), qui interroge `https://panel.lautre.net/admin/domlist.php` (configuré dans `/etc/alternc/slavedns/lautre.conf`) et génère `/etc/bind/slavedns.conf` (inclus dans `/etc/bind/named.conf`).
+- **Configuration BIND sur `ns2`** : `/etc/bind/named.conf.options` impose **`recursion no;`** (serveur autoritaire uniquement, pas de résolveur ouvert), `dnssec-validation auto;` et `listen-on-v6 { any; };` ; `/etc/bind/named.conf.local` configure le journal `/var/log/bind/bind.log` (`channel bind_log`).
+- **Gestion Ansible (`lautre.net/ansible`)** :
+  - `dns.yml` et `main.yml` ciblent `slavedns` et `primarydns` (et non `slave-dns` / `primary-dns`).
+  - `roles/slavedns` gère `bind9` (`state: present`), `named.conf.options`, `named.conf.local` (avec handler `Reload bind9`), le script `/usr/local/bin/lautre_add_slave_zone` et la clé SSH filtrée (`command="/usr/local/bin/lautre_add_slave_zone",no-port-forwarding,no-X11-forwarding,no-pty,from="{{ vpn_lautre_endpoint_ip }}"`).
+  - `vpn_lautre_endpoint_ip` vaut `"80.67.160.80,10.0.1.4"` (IP publique actuelle d'`elisa` vers `ns2` + IP historique du tunnel VPN 2022).
+  - **Clés SSH sur `ns2`** : `roles/common` gérant `/root/.ssh/authorized_keys` avec `exclusive: true`, la clé restreinte `lautre_add_slave_zone` est aussi déclarée dans `host_vars/ns2.yml` (`host_extra_ssh_keys`) pour ne pas être effacée par `common`, tandis que la clé `root@elisa` standard est gérée via `ssh_keys/infra.pub`.
+- **Services web sur `ns2` (rôle `ns2-web` / `ns2-web.yml`)** :
+  - Stack : `nginx`, `php8.6-fpm` (cible PHP 8.6 ; anciennes versions `8.1`, `8.2`, `8.4`, `8.5` purgées car inutilisées, `opcache` intégré au cœur), `mariadb-server` (11.8.9 sur `127.0.0.1:3306`), `certbot` + `/usr/local/bin/letsencrypt-reload.sh` (`/etc/cron.d/letsencrypt-reload`).
+  - Vhosts : `blog.lautre.net` (WordPress `7.2` dans `/var/www/wordpress`, pool PHP-FPM `blog` sur `/run/php/php8.6-blog.sock`), `wiki.lautre.org` (DokuWiki `2026-07-14d "Mort"` dans `/var/www/dokuwiki`), `oldwiki.lautre.org` (DokuWiki `2023-04-04a "Jack Jackrum"` dans `/var/www/dokuoldwiki`, protégés par `auth_basic` `/etc/nginx/htpasswd.users` sur `/run/php/php8.6-fpm.sock`), `mx3.lautre.net` et `ns2.lautre.net` (redirections 301 vers `www.lautre.net`), `default-http-to-https` (`/.well-known` → `/var/www/letsencrypt` + 301 HTTPS).
+
 ### Serveurs Web Frontaux (Nginx + PHP-FPM)
 
 **Rôle** : Front de bout pour les sites web
@@ -792,6 +808,59 @@ ls -l /var/lib/grafana/dashboards/system/                   # JSON provisionnés
 - Le sélecteur de L'Autre Net est **`alternc`** (défaut d'AlternC), absent des listes de sélecteurs courants des outils (`default`, `dkim`, `mail`, `google`, `selector1`…). Il faut l'indiquer à l'outil, ou interroger `alternc._domainkey.<domaine>` en DNS. La signature porte le sélecteur (`s=`), la découverte automatique n'a aucun effet sur la délivrabilité.
 - Pour un domaine de compte `<login>.lautre.net` (`gesdns=0`), il n'y a rien à ce nom **par conception** : la signature est en `d=lautre.net` / `s=alternc`. Vérifier `alternc._domainkey.lautre.net`, l'en-tête `DKIM-Signature` du message (`d=`, `s=`) et l'`Authentication-Results` chez le destinataire.
 - Effet de bord du joker à connaître : tout nom sous `<login>.lautre.net` hérite des TXT du joker, donc `default._domainkey.<compte>.lautre.net` renvoie le TXT **SPF** du joker — un enregistrement qui n'est pas du DKIM. Inoffensif à la réception (SPF et DMARC se départagent par leur préfixe `v=spf1` / `v=DMARC1`), mais brouille les diagnostics. Ne pas tenter de « corriger » en révoquant ces noms (`p=` vide) : ce serait pire que le bruit.
+
+### Redirections en boucle (ERR_TOO_MANY_REDIRECTS) vers `www.lautre.net` et troncature Apache
+
+- **Symptôme** : Tout ou partie des sites hébergés (`rc.lautre.net`, `clx.asso.fr`, sites membres...) renvoient une erreur `ERR_TOO_MANY_REDIRECTS` ou redirigent indûment en HTTP 301 vers `https://www.lautre.net/`.
+- **Mécanisme sous-jacent** :
+  1. Apache est configuré pour inclure `/var/lib/alternc/apache-vhost/vhosts_all.conf` sur les backends (`web2`, `emma`).
+  2. Le tout premier VirtualHost défini dans cette configuration est le vhost de repli par défaut (`<VirtualHost *:80> RewriteRule ^/(.*)$ https://www.lautre.net/ [R=301,L] </VirtualHost>`).
+  3. Tout domaine ou sous-domaine web dont le bloc `<VirtualHost>` est manquant dans `vhosts_all.conf` est capté par ce vhost par défaut et redirigé vers `www.lautre.net`. Si le domaine redirigé a lui-même une URL configurée vers lui-même ou que le site principal boucle, le navigateur lève `ERR_TOO_MANY_REDIRECTS`.
+- **Causes récurrentes identifiées** :
+  - **Arrêt brutal du script PHP de génération** : Un doublon FQDN en base SQL (`sub_domaines`) ou une erreur fatale dans `/usr/lib/alternc/generate_apache_conf.php` interrompt le script (`die()`), ce qui produit un fichier partiel ou tronqué.
+  - **Fichiers `.conf` individuels non générés** : `/usr/lib/alternc/update_domains.sh` concatène les fichiers `/var/lib/alternc/apache-vhost/*/*/*.conf`. Or, il ne les génère que pour les lignes dont `web_action = 'UPDATE'`. Si des centaines de sous-domaines ont `web_action = 'OK'` mais n'ont jamais eu leur fichier physique écrit sur disque, ils sont ignorés par le `find` et absents de `vhosts_all.conf`.
+- **Résolution automatisée à la demande via Ansible** :
+  Un rôle et un playbook Ansible dédiés ont été formalisés pour auditer la base, forcer la régénération globale, valider les seuils de sécurité et recharger les serveurs web :
+  ```bash
+  cd /path/to/ansible
+  # Exécution globale complète (audit base, régénération elisa, propagation, reload web2/emma et healthcheck)
+  ansible-playbook -i hosts alternc_regenerate_vhosts.yml
+
+  # Version rapide sans rebalayer tous les fichiers individuels :
+  ansible-playbook -i hosts alternc_regenerate_vhosts.yml -e "alternc_regenerate_individual_confs=false"
+  ```
+- **Procédure manuelle d'urgence (si Ansible non disponible)** :
+  1. **Détecter et supprimer les doublons FQDN** en base sur `elisa` :
+     ```bash
+     mysql --defaults-file=/etc/alternc/my.cnf -e "
+       SELECT IF(LENGTH(sub)>0, CONCAT(sub, '.', domaine), domaine) AS fqdn, COUNT(*) AS cnt
+       FROM sub_domaines s JOIN domaines_type dt ON s.type=dt.name
+       WHERE dt.target IN ('DIRECTORY','URL','IP','IPV6') AND s.enable != 'NON'
+       GROUP BY fqdn HAVING cnt > 1;"
+     ```
+  2. **Forcer la génération globale complète** :
+     ```bash
+     php /usr/lib/alternc/generate_apache_conf.php force
+     # Vérifier que le fichier fait au moins 2,5 Mo (environ 3,3 Mo en temps normal) :
+     ls -lh /var/lib/alternc/apache-vhost/vhosts_all.conf
+     ```
+  3. **Propager vers le sharedconf NFS** :
+     ```bash
+     /usr/lib/alternc/reload.d/web-reload web_reload
+     ```
+  4. **Recharger Apache sur les nœuds web** :
+     ```bash
+     ssh web2 "/usr/local/sbin/reload-apache.sh"
+     ssh emma "/usr/local/sbin/reload-apache.sh"
+     ```
+  5. **Pérenniser en recréant tous les fichiers individuels** :
+     ```bash
+     mysql --defaults-file=/etc/alternc/my.cnf -e "
+       UPDATE sub_domaines s JOIN domaines_type dt ON s.type=dt.name
+       SET s.web_action='UPDATE'
+       WHERE dt.target IN ('DIRECTORY','URL','IP','IPV6') AND s.enable != 'NON';"
+     /usr/lib/alternc/update_domains.sh
+     ```
 
 ### Un site répond 503 alors que le compte est actif
 - **Diagnostiquer sur le nœud qui sert, jamais sur le backend AlternC** : `elisa` génère les pools et les vhosts, mais ce sont les frontaux (`emma`, `web2`) qui exécutent PHP. Un `phpX.Y-fpm` arrêté **sur `elisa`** n'explique pas un 503 observé de l'extérieur : vérifié le 2026-10-25, `php7.4-fpm` y est `inactive (dead)` depuis le 11/10 alors que `<site1>.lautre.net` (type `php74-fpm`) et `<site2>.lautre.net` (type `vhost`) répondent **200**. Un `curl` sur `127.0.0.1` lancé depuis `elisa` mesure l'état d'`elisa`, pas le service rendu au membre.
