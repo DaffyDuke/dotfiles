@@ -1678,6 +1678,30 @@ ttfmscorefontsinstaller() {
   # wget -o /tmp/ttf-mscorefonts-installer_3.6_all.deb -O http://ftp.fr.debian.org/debian/pool/contrib/m/msttcorefonts/ttf-mscorefonts-installer_3.6_all.deb
   # sudo dpkg -i /tmp/ttf-mscorefonts-installer_3.6_all.deb
   sudo apt install -y -f
+
+  # Microsoft Aptos Fonts (https://www.microsoft.com/en-us/download/details.aspx?id=106087)
+  local aptos_dir="/usr/local/share/fonts/aptos"
+  if [ ! -d "$aptos_dir" ] || [ -z "$(ls -A "$aptos_dir" 2>/dev/null)" ]; then
+    echo "=== Installation des polices Microsoft Aptos ==="
+    local tmp_zip
+    tmp_zip=$(mktemp --suffix=.zip)
+    local aptos_url="https://download.microsoft.com/download/8/6/0/860a94fa-7feb-44ef-ac79-c072d9113d69/Microsoft%20Aptos%20Fonts.zip"
+    if curl -fsSL -o "$tmp_zip" "$aptos_url"; then
+      sudo mkdir -p "$aptos_dir"
+      sudo unzip -qo "$tmp_zip" -d "$aptos_dir"
+      sudo find "$aptos_dir" -type d -exec chmod 755 {} +
+      sudo find "$aptos_dir" -type f -exec chmod 644 {} +
+      if command -v fc-cache >/dev/null 2>&1; then
+        sudo fc-cache -f "$aptos_dir" 2>/dev/null || fc-cache -f "$aptos_dir" 2>/dev/null || true
+      fi
+      echo "[✓] Polices Aptos installées dans $aptos_dir."
+    else
+      echo "[✗] Échec du téléchargement des polices Aptos." >&2
+    fi
+    rm -f "$tmp_zip"
+  else
+    echo "[✓] Polices Aptos déjà installées dans $aptos_dir."
+  fi
 }
 
 urbackup() {
@@ -2216,6 +2240,7 @@ Main() {
   SetupYubiKey
   Optimize_Visio_Performance
   Configure_Quiet_Thermal_Profile
+  Setup_Jabra_Mute_Sync
   Disable_Heavy_Services
 }
 
@@ -2394,15 +2419,28 @@ EOF
   # 5. Accélération matérielle vidéo GPU (VA-API / ANGLE) pour Google Chrome
   echo "-> Configuration des drapeaux GPU Chrome (~/.config/chrome-flags.conf)..."
   cat <<'EOF' >"$HOME/.config/chrome-flags.conf"
---enable-features=VaapiVideoDecodeLinuxGL,VaapiVideoEncoder,VaapiIgnoreDriverChecks,CanvasOopRasterization
---enable-zero-copy
---ignore-gpu-blocklist
+--enable-features=VaapiVideoDecodeLinuxGL
 --enable-gpu-rasterization
---use-gl=angle
---use-angle=gl
 EOF
 
   echo "[✓] Optimisations visio appliquées avec succès."
+}
+
+Setup_Jabra_Mute_Sync() {
+  echo "=== Synchronisation du bouton mute Jabra Engage 75 avec Google Meet (WebHID) ==="
+  local rule_file="/etc/udev/rules.d/99-jabra.rules"
+
+  echo "-> Installation de la règle udev ($rule_file)..."
+  echo 'KERNEL=="hidraw*", ATTRS{idVendor}=="0b0e", MODE="0660", TAG+="uaccess"' | sudo tee "$rule_file" >/dev/null
+  sudo udevadm control --reload
+  sudo udevadm trigger --subsystem-match=hidraw --action=add
+
+  echo "[✓] Règle udev installée. Débranchez/rebranchez le dongle Jabra Link 380."
+  echo "    Dans Google Chrome (pas Firefox) :"
+  echo "    1. Rejoignez un appel Meet et sélectionnez le Jabra comme micro/haut-parleur."
+  echo "    2. Acceptez la demande « Meet souhaite se connecter à un périphérique HID »"
+  echo "       (ou cadenas de la barre d'adresse > Paramètres du site > Périphériques HID > Autoriser)."
+  echo "    3. Testez : le bouton mute du casque doit basculer le micro dans Meet, et inversement."
 }
 
 Configure_Quiet_Thermal_Profile() {

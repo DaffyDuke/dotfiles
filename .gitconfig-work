@@ -123,7 +123,7 @@
 	tool = meld
 [credential "https://github.com"]
 	helper = 
-	helper = !/home/linuxbrew/.linuxbrew/bin/gh auth git-credential
+	helper = !/home/oduquesne/.cache/copilot-desktop-gh-2.103.3/gh auth git-credential
 [credential "https://gist.github.com"]
 	helper = 
-	helper = !/home/linuxbrew/.linuxbrew/bin/gh auth git-credential
+	helper = !/home/oduquesne/.cache/copilot-desktop-gh-2.103.3/gh auth git-credential
